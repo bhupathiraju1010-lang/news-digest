@@ -1,0 +1,49 @@
+# render.yaml – Blueprint file.
+# Push this repo to GitHub, then go to render.com → New → Blueprint
+# and point it at your repo. Render will create everything below automatically.
+
+services:
+
+  # ── 1. Web service (FastAPI) ────────────────────────────────────────────
+  - type: web
+    name: news-digest-web
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: NEWSAPI_KEY
+        sync: false          # you'll paste this in the Render dashboard
+      - key: DATABASE_URL
+        fromDatabase:
+          name: news-digest-db
+          property: connectionString
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+
+  # ── 2. Cron job (daily pipeline) ────────────────────────────────────────
+  - type: cron
+    name: news-digest-pipeline
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    schedule: "0 23 * * *"     # 23:00 UTC = 04:30 IST (runs before 5 AM page load)
+    command: python scheduler.py --now
+    envVars:
+      - key: NEWSAPI_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: news-digest-db
+          property: connectionString
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+
+databases:
+
+  # ── 3. PostgreSQL (free tier, 1 GB) ─────────────────────────────────────
+  - name: news-digest-db
+    plan: free
+    databaseName: newsdigest
+    user: newsdigest

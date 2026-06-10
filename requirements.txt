@@ -1,0 +1,27 @@
+# ── Web framework ─────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+
+# ── HTTP client ───────────────────────────────
+httpx>=0.27.0
+
+# ── RSS parsing ───────────────────────────────
+feedparser>=6.0.11
+
+# ── Article extraction ────────────────────────
+newspaper3k>=0.2.8
+lxml[html_clean]>=5.2.0    # newspaper3k dependency
+
+# ── AI / NLP ──────────────────────────────────
+sentence-transformers>=2.7.0   # semantic embeddings for deduplication
+transformers>=4.40.0           # zero-shot classification
+torch>=2.3.0                   # required by both above (CPU-only is fine)
+
+# ── Numerics ──────────────────────────────────
+numpy>=1.26.0
+
+# ── Scheduler ─────────────────────────────────
+APScheduler>=3.10.4
+
+# ── Utilities ─────────────────────────────────
+python-dotenv>=1.0.1           # load .env file automatically
